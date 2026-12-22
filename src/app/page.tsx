@@ -1,133 +1,169 @@
-import Leaderboard from "@/components/Leaderboard";
-import SignalLab from "@/components/SignalLab";
-import MarketTicker from "@/components/MarketTicker";
-import { leaderboard } from "@/lib/store";
+import { STRATEGIES } from "@/lib/ledger";
+import { loadSummary, type LedgerSummary } from "@/lib/summary";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
-export default function Home() {
-  const board = leaderboard();
-  const anchored = board.length > 0 && board.every((r) => r.allCallsAnchored);
+const strategyNames = {
+  glassbox: "GlassBox strategy",
+  "always-long": "Always buy",
+  "coin-flip": "Coin flip",
+};
+
+const callNames = { BUY: "Buy", SELL: "Sell", HOLD: "No trade" };
+const heading = "text-2xl font-semibold tracking-tight";
+
+function Scoreboard({ strategies }: { strategies: LedgerSummary["strategies"] }) {
+  const finished = strategies.glassbox.wins + strategies.glassbox.losses;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      {/* Hero */}
-      <header className="mb-8">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-emerald-400 font-black text-zinc-900">
-            G
-          </div>
-          <span className="text-xl font-black tracking-tight text-zinc-100">GlassBox</span>
-          <span className="ml-2 rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
-            Sui · DeepBook · Walrus
-          </span>
-        </div>
-        <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-zinc-50 sm:text-4xl">
-          Pre-registration for trading calls. <span className="text-emerald-400">Audit</span>, don&apos;t trust.
-        </h1>
-        <p className="mt-3 max-w-2xl text-zinc-400">
-          Finfluencers and signal sellers quietly delete their losing calls and sell you a cherry-picked highlight
-          reel. GlassBox kills that the way science killed it — <strong className="text-zinc-200">every call, its
-          full reasoning, and its risk plan are committed to Walrus <em>before</em> the outcome is known</strong>.
-          The intent is timestamped and immutable, so the track record can&apos;t be edited, deleted, or back-dated.
-          On-chain PnL trackers show you what a wallet <em>did</em>; GlassBox proves what a strategist <em>said
-          they&apos;d do</em> — in advance, with the receipts.
+    <section aria-labelledby="scoreboard">
+      <h2 id="scoreboard" className={heading}>Scoreboard</h2>
+      {finished < 60 && (
+        <p className="mt-2 font-medium">Too early to judge: {finished} of 60 trades finished.</p>
+      )}
+      <div
+        role="region"
+        aria-labelledby="scoreboard"
+        tabIndex={0}
+        className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white"
+      >
+        <table className="w-full text-left text-sm tabular-nums [&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_th]:py-3">
+          <thead className="bg-stone-100 align-bottom">
+            <tr>
+              <th scope="col">Strategy</th>
+              <th scope="col">Calls</th>
+              <th scope="col">Trades finished</th>
+              <th scope="col">Won</th>
+              <th scope="col">Lost</th>
+              <th scope="col">No trade</th>
+              <th scope="col">Waiting</th>
+              <th scope="col">Average per trade after spread</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-200">
+            {STRATEGIES.map((strategy) => {
+              const { calls, wins, losses, holds, openCalls, meanNetPct } = strategies[strategy];
+              return (
+                <tr key={strategy}>
+                  <th scope="row" className="whitespace-nowrap font-medium">{strategyNames[strategy]}</th>
+                  <td>{calls}</td>
+                  <td>{wins + losses}</td>
+                  <td>{wins}</td>
+                  <td>{losses}</td>
+                  <td>{holds}</td>
+                  <td>{openCalls}</td>
+                  <td>{meanNetPct === null ? "Not available" : `${meanNetPct.toFixed(2)}%`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-sm text-slate-600">
+        Waiting counts every call without a result yet, even a call to skip a trade.
+        Calls without enough price data do not count as finished trades.
+      </p>
+    </section>
+  );
+}
+
+function LatestCalls({ day }: { day: NonNullable<LedgerSummary["latestCalls"]> }) {
+  const timestamp = new Date(day.createdAt).toISOString();
+
+  return (
+    <section aria-labelledby="latest">
+      <h2 id="latest" className={heading}>Latest calls</h2>
+      <p className="mt-2 text-slate-600">
+        Published <time dateTime={timestamp}>{timestamp.slice(0, 19).replace("T", " ")} UTC</time>.
+        Trades stay open until 24 hours after entry unless the stop or target is hit first.
+      </p>
+      <ul className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {day.calls.map(({ pool, strategy, side, stopLossPct, takeProfitPct, rationale }) => (
+          <li key={`${pool}:${strategy}`} className="rounded-xl border border-stone-200 bg-white p-4">
+            <h3 className="font-semibold">{pool.replace("_", "/")} · {strategyNames[strategy]}</h3>
+            <dl className="mt-2 space-y-1 text-sm tabular-nums text-slate-700">
+              <div className="flex justify-between gap-3"><dt>Call</dt><dd>{callNames[side]}</dd></div>
+              <div className="flex justify-between gap-3">
+                <dt>Stop</dt><dd>{side === "HOLD" ? "Not applicable" : `${stopLossPct}% from entry`}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Target</dt><dd>{side === "HOLD" ? "Not applicable" : `${takeProfitPct}% from entry`}</dd>
+              </div>
+            </dl>
+            {strategy === "glassbox" && (
+              <details className="mt-3 border-t border-stone-200 pt-2 text-sm">
+                <summary className="cursor-pointer font-medium">Why this call?</summary>
+                <p className="mt-2 text-slate-700">{rationale}</p>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default async function Home() {
+  const { summary, source } = await loadSummary();
+
+  return (
+    <main className="mx-auto max-w-5xl space-y-10 px-4 py-10 sm:px-8 sm:py-16">
+      <header className="max-w-2xl space-y-4">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">GlassBox</h1>
+        <p className="text-xl">A trading strategy that has to publish its calls before it knows the result.</p>
+        <p className="text-slate-600">
+          Every day it records nine paper trades on three crypto pairs and timestamps each call file publicly,
+          so a losing call cannot be quietly removed from the record.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-300">🔒 Immutable on Walrus</span>
-          <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-300">🔍 Disclosed decision logic</span>
-          <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-300">📈 Real DeepBook markets</span>
-          <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-300">🛡️ Built-in risk guards</span>
-        </div>
       </header>
 
-      <div className="mb-6">
-        <MarketTicker />
-      </div>
+      {source === "local" && (
+        <p className="rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm">
+          The online summary is unavailable. This page shows the local copy from the build.
+        </p>
+      )}
+      {summary?.latestCalls ? (
+        <>
+          <Scoreboard strategies={summary.strategies} />
+          <section className="grid grid-cols-2 gap-4 border-y border-stone-200 py-5" aria-label="Ledger coverage">
+            <div>
+              <h2 className="font-semibold">Days recorded</h2>
+              <p className="mt-1 text-2xl tabular-nums">{summary.days}</p>
+            </div>
+            <div>
+              <h2 className="font-semibold">Days missed</h2>
+              <p className="mt-1 text-2xl tabular-nums">{summary.missedDays.length}</p>
+              {summary.missedDays.length > 0 && (
+                <ul className="mt-2 text-sm text-slate-600">
+                  {summary.missedDays.map((date) => <li key={date}><time dateTime={date}>{date}</time></li>)}
+                </ul>
+              )}
+            </div>
+          </section>
+          <LatestCalls day={summary.latestCalls} />
+        </>
+      ) : <p>No calls recorded yet.</p>}
 
-      <section className="mb-8">
-        <SignalLab />
+      <section className="max-w-2xl space-y-3" aria-labelledby="check">
+        <h2 id="check" className={heading}>Check it yourself</h2>
+        <p className="text-slate-700">Install Node.js and uv first. Then run:</p>
+        <pre className="rounded-xl border border-stone-200 bg-white p-4 text-sm whitespace-pre-wrap wrap-anywhere">
+          <code>{`git clone https://github.com/Bl4ckd09/glassbox
+cd glassbox
+npm ci
+npm run ledger:check`}</code>
+        </pre>
+        <a className="font-medium underline underline-offset-4" href="https://github.com/Bl4ckd09/glassbox/tree/master/ledger">
+          View the ledger on GitHub
+        </a>
+        <p className="text-slate-700">
+          A verified timestamp proves the file existed by that time and has not changed.
+          It does not prove the strategy is good or that no other ledger was kept.
+        </p>
       </section>
 
-      <section className="mb-8">
-        <div className="mb-3 flex items-end justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-zinc-100">Verifiable Leaderboard</h2>
-            <p className="text-xs text-zinc-500">
-              Ranked by the <strong className="text-sky-300">GlassBox Score</strong> — a disclosed, risk-adjusted
-              metric, <em>not</em> raw PnL (per the BGA ethos: reward better systems, not the biggest gamble). Expand
-              any provider to see the score breakdown and <em>every</em> call — wins and losses — each verifiable on
-              Walrus. Even our own AI is shown warts and all.
-            </p>
-          </div>
-          {anchored && (
-            <span className="hidden rounded-full border border-emerald-700/50 bg-emerald-900/20 px-3 py-1 text-xs text-emerald-300 sm:inline">
-              100% of calls anchored
-            </span>
-          )}
-        </div>
-        <Leaderboard initial={board} />
-      </section>
-
-      {/* How it works */}
-      <section className="mb-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-        <h2 className="text-lg font-bold text-zinc-100">How pre-registration works</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <div className="text-sm font-semibold text-sky-300">1 · Committed on real markets</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              The call is computed from live Sui DeepBook order books and trade history — a real on-chain CLOB,
-              not a simulation.
-            </p>
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-sky-300">2 · Pre-registered before the outcome</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              The full call — side, entry, reasoning, risk plan — is written to Walrus the instant it&apos;s made and
-              timestamped on Sui. Content-addressed, so it can&apos;t be edited, deleted, or back-dated.
-            </p>
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-sky-300">3 · Verifiable by anyone</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              Click &quot;Verify independently&quot; on any call to fetch the blob straight from a public Walrus
-              aggregator — no need to trust us.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Who uses it / incentives — answers the two-sided-market objection */}
-      <section className="mb-10 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-        <h2 className="text-lg font-bold text-zinc-100">Who uses it — and why they opt in</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <div className="text-sm font-semibold text-emerald-300">Honest providers</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              A verifiable track record is a moat. When followers can&apos;t tell real skill from a cherry-picked
-              screenshot, the only way to stand out is to prove it — pre-registration is that proof.
-            </p>
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-emerald-300">Followers</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              Stop paying for survivorship bias. Demand a GlassBox badge before you trust a signal seller, and judge
-              them on every call — including the losses.
-            </p>
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-emerald-300">The AI agent (Aletheia)</div>
-            <p className="mt-1 text-sm text-zinc-400">
-              A first-party, always-honest provider that bootstraps the marketplace and shows the model works:
-              disclosed logic, pre-registered calls, nothing hidden.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-zinc-800 pt-6 text-center text-xs text-zinc-600">
-        GlassBox · built for the Encode Vibe Coding Hackathon — Sui (DeepBook &amp; Walrus) + BGA AI Trading &amp;
-        Strategy track. Not financial advice.
+      <footer className="border-t border-stone-200 pt-4 text-sm text-slate-600">
+        Paper trades only. Not financial advice.
       </footer>
     </main>
   );

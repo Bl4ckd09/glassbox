@@ -4,14 +4,6 @@ import type { MarketSnapshot } from "./types";
 // All market data here is real, on-chain DeepBook data.
 const INDEXER = "https://deepbook-indexer.mainnet.mystenlabs.com";
 
-// Curated, liquid pools we surface to users.
-export const SUPPORTED_POOLS = [
-  { pool: "SUI_USDC", base: "SUI", quote: "USDC" },
-  { pool: "DEEP_USDC", base: "DEEP", quote: "USDC" },
-  { pool: "WAL_USDC", base: "WAL", quote: "USDC" },
-  { pool: "XBTC_USDC", base: "XBTC", quote: "USDC" },
-] as const;
-
 interface SummaryRow {
   trading_pairs: string;
   last_price: number;
@@ -24,13 +16,6 @@ interface SummaryRow {
   quote_volume: number;
   base_currency: string;
   quote_currency: string;
-}
-
-interface TradeRow {
-  price: number;
-  timestamp: number;
-  base_volume: number;
-  type: string;
 }
 
 async function getJson<T>(path: string, timeoutMs = 15000): Promise<T> {
@@ -72,38 +57,12 @@ export async function getSnapshot(pool: string): Promise<MarketSnapshot> {
   };
 }
 
-// Real close-price series built from recent on-chain DeepBook trades (oldest->newest).
-export async function getCloseSeries(pool: string, limit = 200): Promise<number[]> {
-  const trades = await getJson<TradeRow[]>(`/trades/${pool}?limit=${limit}`).catch(() => []);
-  if (!trades.length) return [];
-  const sorted = [...trades].sort((a, b) => a.timestamp - b.timestamp);
-  return sorted.map((t) => t.price).filter((p) => p > 0);
-}
+export type Candle = [startMs: number, open: number, high: number, low: number, close: number, volume: number];
 
-export async function getAllSummaries(): Promise<MarketSnapshot[]> {
-  const summary = await getJson<SummaryRow[]>("/summary");
-  const wanted = new Set<string>(SUPPORTED_POOLS.map((p) => p.pool));
-  return summary
-    .filter((r) => wanted.has(r.trading_pairs))
-    .map((row) => {
-      const mid = row.highest_bid && row.lowest_ask ? (row.highest_bid + row.lowest_ask) / 2 : row.last_price;
-      const spreadBps =
-        row.highest_bid && row.lowest_ask && mid ? ((row.lowest_ask - row.highest_bid) / mid) * 10000 : 0;
-      return {
-        pool: row.trading_pairs,
-        baseSymbol: row.base_currency,
-        quoteSymbol: row.quote_currency,
-        lastPrice: row.last_price,
-        highestBid: row.highest_bid,
-        lowestAsk: row.lowest_ask,
-        priceChangePct24h: row.price_change_percent_24h,
-        high24h: row.highest_price_24h,
-        low24h: row.lowest_price_24h,
-        baseVolume24h: row.base_volume,
-        quoteVolume24h: row.quote_volume,
-        spreadBps: Number(spreadBps.toFixed(2)),
-        takenAt: Date.now(),
-        source: "deepbook-indexer.mainnet",
-      } satisfies MarketSnapshot;
-    });
+export async function getCandles(pool: string): Promise<Candle[]> {
+  const { candles } = await getJson<{ candles: Candle[] }>(
+    `/ohclv/${encodeURIComponent(pool)}?interval=1h&limit=200`
+  );
+  if (!Array.isArray(candles)) throw new Error(`DeepBook ${pool}: missing candles`);
+  return candles;
 }
