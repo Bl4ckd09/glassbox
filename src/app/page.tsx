@@ -18,8 +18,8 @@ function Scoreboard({ strategies }: { strategies: LedgerSummary["strategies"] })
   return (
     <section aria-labelledby="scoreboard">
       <h2 id="scoreboard" className={heading}>Scoreboard</h2>
-      {finished < 60 && (
-        <p className="mt-2 font-medium">Too early to judge: {finished} of 60 trades finished.</p>
+      {finished < 300 && (
+        <p className="mt-2 font-medium">Too early to judge: {finished} of 300 trades finished.</p>
       )}
       <div
         role="region"
@@ -143,6 +143,17 @@ export default async function Home() {
           <LatestCalls day={summary.latestCalls} />
         </>
       ) : <p>No calls recorded yet.</p>}
+
+      <section className="max-w-2xl space-y-3" aria-labelledby="backtest">
+        <h2 id="backtest" className={heading}>Test on past prices</h2>
+        <p className="text-slate-700">
+          Over 20 months of past prices, the strategy did no better than a coin flip. Both lost 0.12% per trade.
+          Those results are not part of the record above.
+        </p>
+        <a className="font-medium underline underline-offset-4" href="https://github.com/Bl4ckd09/glassbox#backtest-on-past-prices">
+          See the backtest and two ideas that failed
+        </a>
+      </section>
 
       <section className="max-w-2xl space-y-3" aria-labelledby="check">
         <h2 id="check" className={heading}>Check it yourself</h2>

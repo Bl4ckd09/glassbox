@@ -55,9 +55,9 @@ test("uses the build snapshot when GitHub cannot provide a valid summary", async
   assert.doesNotMatch(empty, /<table|Latest calls|local copy from the build/);
 });
 
-test("renders published calls, missed dates and the 60 trade threshold", async (t) => {
+test("renders published calls, missed dates and the 300 trade threshold", async (t) => {
   const stats = summary.strategies.glassbox;
-  let finished = 59;
+  let finished = 299;
   t.mock.method(globalThis, "fetch", async () => Response.json({
     ...summary,
     strategies: {
@@ -66,14 +66,14 @@ test("renders published calls, missed dates and the 60 trade threshold", async (
     },
   }));
   const early = renderToStaticMarkup(await Home());
-  assert.match(early, /Too early to judge: 59 of 60 trades finished\./);
+  assert.match(early, /Too early to judge: 299 of 300 trades finished\./);
   assert.match(early, /-0\.25%/);
   assert.match(early, /2025-01-02<\/time>/);
   assert.match(early, /2025-01-03 12:15:00 UTC/);
   assert.match(early, /<details[^>]*>.*The price fell\.<\/p><\/details>/);
 
-  finished = 60;
+  finished = 300;
   const ready = renderToStaticMarkup(await Home());
   assert.doesNotMatch(ready, /Too early to judge/);
-  assert.match(ready, /<td>60<\/td>/);
+  assert.match(ready, /<td>300<\/td>/);
 });

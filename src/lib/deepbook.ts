@@ -59,10 +59,9 @@ export async function getSnapshot(pool: string): Promise<MarketSnapshot> {
 
 export type Candle = [startMs: number, open: number, high: number, low: number, close: number, volume: number];
 
-export async function getCandles(pool: string): Promise<Candle[]> {
-  const { candles } = await getJson<{ candles: Candle[] }>(
-    `/ohclv/${encodeURIComponent(pool)}?interval=1h&limit=200`
-  );
+export async function getCandles(pool: string, range?: { startMs: number; endMs: number }): Promise<Candle[]> {
+  const query = range ? `limit=5000&start_time=${range.startMs}&end_time=${range.endMs}` : "limit=200";
+  const { candles } = await getJson<{ candles: Candle[] }>(`/ohclv/${encodeURIComponent(pool)}?interval=1h&${query}`);
   if (!Array.isArray(candles)) throw new Error(`DeepBook ${pool}: missing candles`);
   return candles;
 }
