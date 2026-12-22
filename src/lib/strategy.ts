@@ -1,4 +1,4 @@
-import type { IndicatorReading, MarketSnapshot, RiskGuards, Side, TradingCall } from "./types";
+import type { IndicatorReading, MarketSnapshot, RiskGuards, Side } from "./types";
 import { buildIndicatorPanel, realizedVol, clamp } from "./indicators";
 
 export const ENGINE_VERSION = "glassbox-quant-1.0.0";
