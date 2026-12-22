@@ -9,6 +9,7 @@
     "ledger:call": "tsx scripts/ledger.ts call",
     "ledger:resolve": "tsx scripts/ledger.ts resolve",
     "ledger:check": "tsx scripts/ledger.ts check",
+    "backtest": "tsx scripts/backtest.ts",
     "test": "tsx --test \"{src,scripts}/**/*.test.ts\"",
     "lint": "eslint"
   },

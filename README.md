@@ -31,10 +31,28 @@ To confirm the Bitcoin timestamp on one day, upload the call file and its `.ots`
 ## What this proves, and what it does not
 
 - A timestamp proves that a file existed by a certain time and has not changed since.
-- It does not prove that the strategy makes money. The page says "too early to judge" until 60 of its trades have finished.
+- It does not prove that the strategy makes money. The page says "too early to judge" until 300 of its trades have finished, which takes about four months. Even then it can only show an edge of about 0.5% per trade or more.
 - It does not prove that nobody kept a second, hidden record. Only a public record that started early and has no gaps makes that unlikely.
 - These are paper trades. Real orders would also pay fees and could fill at worse prices.
 - The three pairs often move together, so three wins on one day are not three separate pieces of evidence.
+
+## Backtest on past prices
+
+On 20 months of past prices, the strategy did no better than a coin flip. Both lost 0.12% per trade.
+
+This is separate from the live record. `npm run backtest` replays the same daily job on saved hourly prices. The numbers are the average result per trade after the price gap.
+
+| Rule | Apr to Nov 2025 | Nov 2025 to Apr 2026 | Apr to Sep 2026 | Sep to Dec 2026 | All 20 months |
+|---|---|---|---|---|---|
+| GlassBox strategy | -0.14% | -0.33% | -0.09% | +0.22% | -0.12% |
+| Coin flip | -0.08% | -0.42% | -0.09% | +0.24% | -0.12% |
+| Always buy | -0.44% | -0.01% | -0.06% | -0.36% | -0.24% |
+| Idea: strong signals only | +0.01% | -0.21% | -0.13% | **+0.69%** | +0.02% |
+| Idea: follow the 7-day trend | -0.09% | +0.06% | -0.02% | +0.07% | -0.01% |
+
+I looked at the last period first. Trading only on strong signals seemed to be a clear improvement, at +0.69% per trade. Older prices showed that it was luck. The 7-day trend looked steady until I tested it on the oldest months. Neither idea went into the live strategy.
+
+The strategy's rules date from June 2026 and were not adjusted. Its 95% range over all 20 months is -0.28% to +0.06%, from 1,353 trades. The test uses the price gap measured on 22 December 2026 for every day, and leaves out exchange fees. Ranges and trade counts for every row are in [backtest/results.json](backtest/results.json).
 
 ## What changed since the hackathon
 
