@@ -72,6 +72,16 @@ export async function getSnapshot(pool: string): Promise<MarketSnapshot> {
   };
 }
 
+export type Candle = [startMs: number, open: number, high: number, low: number, close: number, volume: number];
+
+export async function getCandles(pool: string): Promise<Candle[]> {
+  const { candles } = await getJson<{ candles: Candle[] }>(
+    `/ohclv/${encodeURIComponent(pool)}?interval=1h&limit=200`
+  );
+  if (!Array.isArray(candles)) throw new Error(`DeepBook ${pool}: missing candles`);
+  return candles;
+}
+
 // Real close-price series built from recent on-chain DeepBook trades (oldest->newest).
 export async function getCloseSeries(pool: string, limit = 200): Promise<number[]> {
   const trades = await getJson<TradeRow[]>(`/trades/${pool}?limit=${limit}`).catch(() => []);

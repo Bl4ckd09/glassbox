@@ -9,6 +9,10 @@
     "seed": "tsx scripts/seed.ts",
     "verify": "tsx scripts/verify.ts",
     "sign-demo": "tsx scripts/sign-demo.ts",
+    "ledger:call": "tsx scripts/ledger.ts call",
+    "ledger:resolve": "tsx scripts/ledger.ts resolve",
+    "ledger:check": "tsx scripts/ledger.ts check",
+    "test": "tsx --test src/lib/ledger.test.ts src/lib/walrus.test.ts",
     "lint": "eslint"
   },
   "dependencies": {
