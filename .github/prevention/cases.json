@@ -1,6 +1,6 @@
 [
   {
-    "probe": "glassbox.cjs",
+    "probe": "glassbox.mjs",
     "files": [
       "src/lib/indicators.ts",
       "src/lib/strategy.ts"

@@ -36,8 +36,8 @@ def probe(source, spec, mode):
             dest.write_bytes(path.read_bytes())
         env = dict(PATH=os.environ["PATH"], HOME=tmp, TMPDIR=tmp, CUDA_VISIBLE_DEVICES="",
                    OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", TZ="UTC")
-        if spec["probe"].endswith(".cjs"):
-            command = ["node", "--require", HERE / "offline.cjs", HERE / spec["probe"], mode]
+        if spec["probe"].endswith(".mjs"):
+            command = ["node", "--import", HERE / "offline.mjs", HERE / spec["probe"], mode]
         else:
             command = [sys.executable, "-IB", HERE / spec["probe"], mode]
         out = subprocess.run(command, cwd=root, env=env, check=True, timeout=90,

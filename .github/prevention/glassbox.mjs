@@ -1,6 +1,6 @@
 // Only reviewed declarations from the temporary source copies are evaluated.
-const {readFileSync} = require('node:fs');
-const {stripTypeScriptTypes} = require('node:module');
+import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 const read = path => readFileSync(path, 'utf8');
 const mutant = process.argv[2] === 'mutant';
 
