@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pull-requests: write
 concurrency:
   group: ledger
   cancel-in-progress: false
@@ -15,12 +16,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Include pending ledger entries
+        run: bash scripts/ledger-pr.sh prepare
       - name: Settle finished calls
         run: npm run ledger:resolve
       - name: Record today's calls
@@ -32,11 +37,8 @@ jobs:
           done
           rm -f ledger/calls/*.bak
       - run: npm run ledger:check
-      - name: Save to the repo
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ledger
-          git diff --cached --quiet && exit 0
-          git commit -m "data(ledger): $(date -u +%F)"
-          git push
+      - name: Publish ledger pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/ledger-pr.sh publish

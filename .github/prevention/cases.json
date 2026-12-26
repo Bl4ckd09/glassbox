@@ -1,0 +1,19 @@
+[
+  {
+    "probe": "glassbox.mjs",
+    "files": [
+      "src/lib/indicators.ts",
+      "src/lib/strategy.ts"
+    ],
+    "expected": {
+      "narrow_uptrend_buys": true,
+      "extreme_spread_abstains": true
+    },
+    "advisory": [],
+    "debt": {
+      "extreme_spread_abstains": false
+    },
+    "control": "narrow_uptrend_buys",
+    "rejected": false
+  }
+]
