@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "date": "2026-12-27",
+  "createdAt": 1798377229202,
+  "engineVersion": "glassbox-quant-1.0.0",
+  "previous": {
+    "file": "2026-12-26.json",
+    "sha256": "6117180f8b8270ee7cfd0b32d95aef11b9a172e200d6cfe549ce2d9f60278da6"
+  },
+  "horizonHours": 24,
+  "calls": [
+    {
+      "pool": "SUI_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 7.99,
+      "lastPrice": 0.57601,
+      "strategy": "glassbox",
+      "side": "BUY",
+      "confidence": 0.31928680351585936,
+      "indicators": [
+        {
+          "key": "sma_cross",
+          "label": "SMA 7 vs 21 (trend)",
+          "value": 0.83,
+          "interpretation": "fast above slow — uptrend",
+          "vote": 0.4168351439770918
+        },
+        {
+          "key": "rsi14",
+          "label": "RSI (14)",
+          "value": 59.8,
+          "interpretation": "neutral",
+          "vote": -0.32793617270914077
+        },
+        {
+          "key": "momentum10",
+          "label": "Momentum (10)",
+          "value": 2.35,
+          "interpretation": "positive momentum",
+          "vote": 0.5881882202304721
+        },
+        {
+          "key": "vol20",
+          "label": "Realised vol (20)",
+          "value": 0.42,
+          "interpretation": "calm",
+          "vote": 0
+        }
+      ],
+      "rationale": "On SUI_USDC, the disclosed weighted-vote model produced a conviction score of 0.32 (range −1 to +1), which maps to a long (BUY). Bullish factors: SMA 7 vs 21 (trend), Momentum (10). Bearish factors: RSI (14). Risk is bounded before entry: 3.19% size, 1.5% stop, 2.7% target. Last price 0.57601 (+0.65% 24h), spread 8.0bps. Every input above is reproducible from public DeepBook data."
+    },
+    {
+      "pool": "SUI_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 7.99,
+      "lastPrice": 0.57601,
+      "strategy": "always-long",
+      "side": "BUY",
+      "confidence": 1,
+      "indicators": [],
+      "rationale": "Always buy."
+    },
+    {
+      "pool": "SUI_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 7.99,
+      "lastPrice": 0.57601,
+      "strategy": "coin-flip",
+      "side": "BUY",
+      "confidence": 0.5,
+      "indicators": [],
+      "rationale": "Buy on even hash byte parity. Sell on odd parity."
+    },
+    {
+      "pool": "DEEP_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 19.59,
+      "lastPrice": 0.01021,
+      "strategy": "glassbox",
+      "side": "BUY",
+      "confidence": 0.5057903436794855,
+      "indicators": [
+        {
+          "key": "sma_cross",
+          "label": "SMA 7 vs 21 (trend)",
+          "value": 1.51,
+          "interpretation": "fast above slow — uptrend",
+          "vote": 0.7558883465238747
+        },
+        {
+          "key": "rsi14",
+          "label": "RSI (14)",
+          "value": 64.9,
+          "interpretation": "neutral",
+          "vote": -0.4982817869415811
+        },
+        {
+          "key": "momentum10",
+          "label": "Momentum (10)",
+          "value": 3.03,
+          "interpretation": "positive momentum",
+          "vote": 0.7583417593528815
+        },
+        {
+          "key": "vol20",
+          "label": "Realised vol (20)",
+          "value": 0.71,
+          "interpretation": "calm",
+          "vote": 0
+        }
+      ],
+      "rationale": "On DEEP_USDC, the disclosed weighted-vote model produced a conviction score of 0.51 (range −1 to +1), which maps to a long (BUY). Bullish factors: SMA 7 vs 21 (trend), Momentum (10). Bearish factors: RSI (14). Risk is bounded before entry: 5.06% size, 1.5% stop, 2.7% target. Last price 0.01021 (+2.61% 24h), spread 19.6bps. Every input above is reproducible from public DeepBook data."
+    },
+    {
+      "pool": "DEEP_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 19.59,
+      "lastPrice": 0.01021,
+      "strategy": "always-long",
+      "side": "BUY",
+      "confidence": 1,
+      "indicators": [],
+      "rationale": "Always buy."
+    },
+    {
+      "pool": "DEEP_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 19.59,
+      "lastPrice": 0.01021,
+      "strategy": "coin-flip",
+      "side": "SELL",
+      "confidence": 0.5,
+      "indicators": [],
+      "rationale": "Buy on even hash byte parity. Sell on odd parity."
+    },
+    {
+      "pool": "WAL_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 12.83,
+      "lastPrice": 0.01947,
+      "strategy": "glassbox",
+      "side": "BUY",
+      "confidence": 0.2635238182097332,
+      "indicators": [
+        {
+          "key": "sma_cross",
+          "label": "SMA 7 vs 21 (trend)",
+          "value": 0.99,
+          "interpretation": "fast above slow — uptrend",
+          "vote": 0.49283309617185694
+        },
+        {
+          "key": "rsi14",
+          "label": "RSI (14)",
+          "value": 65.8,
+          "interpretation": "neutral",
+          "vote": -0.526420341676598
+        },
+        {
+          "key": "momentum10",
+          "label": "Momentum (10)",
+          "value": 1.63,
+          "interpretation": "positive momentum",
+          "vote": 0.4079711281970811
+        },
+        {
+          "key": "vol20",
+          "label": "Realised vol (20)",
+          "value": 0.34,
+          "interpretation": "calm",
+          "vote": 0
+        }
+      ],
+      "rationale": "On WAL_USDC, the disclosed weighted-vote model produced a conviction score of 0.26 (range −1 to +1), which maps to a long (BUY). Bullish factors: SMA 7 vs 21 (trend), Momentum (10). Bearish factors: RSI (14). Risk is bounded before entry: 2.64% size, 1.5% stop, 2.7% target. Last price 0.01947 (+2.07% 24h), spread 12.8bps. Every input above is reproducible from public DeepBook data."
+    },
+    {
+      "pool": "WAL_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 12.83,
+      "lastPrice": 0.01947,
+      "strategy": "always-long",
+      "side": "BUY",
+      "confidence": 1,
+      "indicators": [],
+      "rationale": "Always buy."
+    },
+    {
+      "pool": "WAL_USDC",
+      "stopLossPct": 1.5,
+      "takeProfitPct": 2.7,
+      "spreadBps": 12.83,
+      "lastPrice": 0.01947,
+      "strategy": "coin-flip",
+      "side": "SELL",
+      "confidence": 0.5,
+      "indicators": [],
+      "rationale": "Buy on even hash byte parity. Sell on odd parity."
+    }
+  ]
+}
