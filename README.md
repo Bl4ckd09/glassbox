@@ -13,6 +13,12 @@ People who sell trading tips can quietly delete the calls that lost. GlassBox ma
 
 The strategy is a fixed formula over price averages, momentum and RSI, in [src/lib/strategy.ts](src/lib/strategy.ts). No AI model makes the calls.
 
+## Review the daily ledger
+
+The daily job opens a pull request from `automation/daily-ledger` to `master`. While it waits for review, the next run starts from the pending ledger and adds the next day's entries to the same branch. The main page reflects merged entries.
+
+A maintainer must enable **Allow GitHub Actions to create and approve pull requests** in the repository's Actions settings. The job only creates pull requests. If GitHub asks for approval to run workflows, approve the run and check the ledger before merging. If a push succeeds but PR creation fails, rerun **Daily ledger** on `master`. It will pick up the pending entries.
+
 ## Check it yourself
 
 You need Node 22 and [uv](https://docs.astral.sh/uv/).
