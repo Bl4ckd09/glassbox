@@ -10,10 +10,8 @@
       "extreme_spread_abstains": true
     },
     "advisory": [],
-    "debt": {
-      "extreme_spread_abstains": false
-    },
-    "control": "narrow_uptrend_buys",
+    "debt": {},
+    "control": "extreme_spread_abstains",
     "rejected": false
   }
 ]

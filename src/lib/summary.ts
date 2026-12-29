@@ -32,17 +32,27 @@ function isCall(value: unknown): boolean {
       typeof indicator.interpretation === "string" && finite(indicator.value) && finite(indicator.vote));
 }
 
+function validScores(strategies: unknown): boolean {
+  return record(strategies) && STRATEGIES.every((strategy) => {
+    const stats = strategies[strategy];
+    return record(stats) && [stats.calls, stats.holds, stats.wins, stats.losses, stats.noData, stats.openCalls].every(count) &&
+      finite(stats.sumNetPct) && (stats.meanNetPct === null || finite(stats.meanNetPct));
+  });
+}
+
 function isSummary(value: unknown): value is LedgerSummary {
   if (!record(value) || !count(value.days) || !Array.isArray(value.missedDays) || !value.missedDays.every(date)) {
     return false;
   }
-  const { strategies, latestCalls } = value;
-  if (!record(strategies) || !STRATEGIES.every((strategy) => {
-    const stats = strategies[strategy];
-    return record(stats) && [stats.calls, stats.holds, stats.wins, stats.losses, stats.noData, stats.openCalls].every(count) &&
-      finite(stats.sumNetPct) && (stats.meanNetPct === null || finite(stats.meanNetPct));
-  })) return false;
-
+  const { strategies, latestCalls, byEngine } = value;
+  if (!validScores(strategies)) return false;
+  if (byEngine !== undefined) {
+    if (!Array.isArray(byEngine) || byEngine.length < 2 || !record(latestCalls) ||
+        !byEngine.every((group) => record(group) && typeof group.engineVersion === "string" &&
+          validScores(group.strategies))) return false;
+    const versions = new Set(byEngine.map((group) => group.engineVersion));
+    if (versions.size !== byEngine.length || !versions.has(latestCalls.engineVersion)) return false;
+  }
   if (value.days === 0) return value.firstDate === null && value.lastDate === null && latestCalls === null;
 
   return date(value.firstDate) && date(value.lastDate) && record(latestCalls) &&
