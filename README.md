@@ -13,6 +13,12 @@ People who sell trading tips can quietly delete the calls that lost. GlassBox ma
 
 The strategy is a fixed formula over price averages, momentum and RSI, in [src/lib/strategy.ts](src/lib/strategy.ts). No AI model makes the calls.
 
+## Strategy versions
+
+GlassBox 1.1.0 skips trades when the spread exceeds 50 basis points (0.5%). At exactly 50 basis points, the usual signal rules apply. If neither the order book nor the market summary provides a valid quote, the daily job fails instead of recording a zero spread.
+
+Version 1.0.0 calculated its limit from the spread itself, so the limit never blocked a trade. Each call file keeps its original engine version. Once the ledger contains both versions, the page shows a separate scoreboard for each, including the two comparison strategies over the same days. The JSON field `strategies` still covers all days. The `byEngine` field contains the separate totals when multiple versions are present.
+
 ## Review the daily ledger
 
 The daily job opens a pull request from `automation/daily-ledger` to `master`. While it waits for review, the next run starts from the pending ledger and adds the next day's entries to the same branch. The main page reflects merged entries.
@@ -46,7 +52,7 @@ To confirm the Bitcoin timestamp on one day, upload the call file and its `.ots`
 
 On 20 months of past prices, the strategy did no better than a coin flip. Both lost 0.12% per trade.
 
-This is separate from the live record. `npm run backtest` replays the same daily job on saved hourly prices. The numbers are the average result per trade after the price gap.
+The table reports version 1.0.0. Run `npm run backtest` to replay the current engine on the saved prices. Version 1.1.0 writes `backtest/results-glassbox-quant-1.1.0.json` and leaves the original results and prices intact. The numbers are the average result per trade after the price gap.
 
 | Rule | Apr to Nov 2025 | Nov 2025 to Apr 2026 | Apr to Sep 2026 | Sep to Dec 2026 | All 20 months |
 |---|---|---|---|---|---|
@@ -58,7 +64,7 @@ This is separate from the live record. `npm run backtest` replays the same daily
 
 I looked at the last period first. Trading only on strong signals seemed to be a clear improvement, at +0.69% per trade. Older prices showed that it was luck. The 7-day trend looked steady until I tested it on the oldest months. Neither idea went into the live strategy.
 
-The strategy's rules date from June 2026 and were not adjusted. Its 95% range over all 20 months is -0.28% to +0.06%, from 1,353 trades. The test uses the price gap measured on 22 December 2026 for every day, and leaves out exchange fees. Ranges and trade counts for every row are in [backtest/results.json](backtest/results.json).
+The 95% range for version 1.0.0 over all 20 months is -0.28% to +0.06%, from 1,353 trades. The test uses the price gap measured on 22 December 2026 for every day, and leaves out exchange fees. Ranges and trade counts for every row are in [backtest/results.json](backtest/results.json).
 
 ## What changed since the hackathon
 

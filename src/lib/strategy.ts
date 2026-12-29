@@ -1,7 +1,8 @@
 import type { IndicatorReading, MarketSnapshot, RiskGuards, Side } from "./types";
 import { buildIndicatorPanel, realizedVol, clamp } from "./indicators";
 
-export const ENGINE_VERSION = "glassbox-quant-1.0.0";
+export const ENGINE_VERSION = "glassbox-quant-1.1.0";
+export const MAX_SPREAD_BPS = 50;
 
 // The decision rule is intentionally simple and fully disclosed:
 // weighted vote of disclosed indicators -> side + confidence, with
@@ -24,6 +25,9 @@ export interface StrategyDecision {
 }
 
 export function decide(closes: number[], snapshot: MarketSnapshot): StrategyDecision {
+  if (!Number.isFinite(snapshot.spreadBps) || snapshot.spreadBps < 0) {
+    throw new Error("Invalid spread");
+  }
   const indicators = buildIndicatorPanel(closes);
 
   let score = 0;
@@ -44,25 +48,21 @@ export function decide(closes: number[], snapshot: MarketSnapshot): StrategyDeci
 
   const confidence = clamp(Math.abs(score), 0, 1);
 
-  const riskGuards = buildRiskGuards(vol, confidence, snapshot);
-
-  // Abstain if the live spread is too wide to trade safely — protects retail
-  // users from crossing an illiquid book (a real fairness/cost issue).
-  if (snapshot.spreadBps > riskGuards.maxSpreadBps) {
-    side = "HOLD";
-  }
+  if (snapshot.spreadBps > MAX_SPREAD_BPS) side = "HOLD";
+  const riskGuards = buildRiskGuards(vol, confidence, side);
 
   const rationale = buildRationale(side, indicators, riskGuards, snapshot, score);
 
   return { side, confidence, score: Number(score.toFixed(3)), indicators, riskGuards, rationale };
 }
 
-function buildRiskGuards(vol: number, confidence: number, snapshot: MarketSnapshot): RiskGuards {
+function buildRiskGuards(vol: number, confidence: number, side: Side): RiskGuards {
   // Volatility-scaled sizing, capped. Higher vol -> smaller size. Higher
   // confidence -> larger size, but never beyond a hard 10% cap (anti-blowup).
   const baseSize = 0.1; // 10% max
   const volPenalty = clamp(vol / 0.05, 0.2, 1); // calmer -> closer to full size
-  const positionSizePct = Number((baseSize * confidence * (1 / volPenalty === Infinity ? 1 : (1 - 0.5 * (volPenalty - 0.2)))).toFixed(4));
+  const size = baseSize * confidence * (1 - 0.5 * (volPenalty - 0.2));
+  const positionSizePct = side === "HOLD" ? 0 : Math.max(0.005, Number(size.toFixed(4)));
 
   // Stops scale with volatility so we are not stopped out by normal noise,
   // but never wider than 8% (hard tail-risk cap).
@@ -70,17 +70,17 @@ function buildRiskGuards(vol: number, confidence: number, snapshot: MarketSnapsh
   const takeProfitPct = Number((stopLossPct * 1.8).toFixed(2)); // ~1.8 reward:risk
 
   const notes = [
-    `Position sized to ${(Math.max(0.005, positionSizePct) * 100).toFixed(2)}% of portfolio: 10% cap × confidence ${(confidence * 100).toFixed(0)}% × volatility scaling.`,
+    side === "HOLD" ? "No position." : `Position sized to ${(positionSizePct * 100).toFixed(2)}% of portfolio: 10% cap × confidence ${(confidence * 100).toFixed(0)}% × volatility scaling.`,
     `Stop ${stopLossPct}% set at 1.5× realised volatility (${(vol * 100).toFixed(2)}%) to avoid noise stop-outs, hard-capped at 8%.`,
     `Take-profit ${takeProfitPct}% targets ~1.8:1 reward-to-risk.`,
-    `Abstain rule: skip trade if live spread > ${snapshot.spreadBps > 0 ? Math.max(50, Math.round(snapshot.spreadBps * 2)) : 50}bps to protect against illiquid fills.`,
+    `Skip trades when the spread exceeds ${MAX_SPREAD_BPS} bps.`,
   ];
 
   return {
-    positionSizePct: Math.max(0.005, positionSizePct),
+    positionSizePct,
     stopLossPct,
     takeProfitPct,
-    maxSpreadBps: Math.max(50, Math.round((snapshot.spreadBps || 25) * 2)),
+    maxSpreadBps: MAX_SPREAD_BPS,
     notes,
   };
 }
@@ -109,16 +109,16 @@ function buildRationale(
   if (bull.length) parts.push(`Bullish factors: ${bull.join(", ")}.`);
   if (bear.length) parts.push(`Bearish factors: ${bear.join(", ")}.`);
   if (side === "HOLD") {
-    parts.push(
-      `Conviction is below the ±0.12 action threshold (or the spread is too wide to trade fairly), so the honest call is to stay flat rather than manufacture a trade.`
-    );
+    parts.push(snapshot.spreadBps > guards.maxSpreadBps
+      ? `The spread of ${snapshot.spreadBps} bps exceeds the ${guards.maxSpreadBps} bps limit.`
+      : "The score did not cross either action threshold.");
   } else {
     parts.push(
       `Risk is bounded before entry: ${guards.positionSizePct * 100 < 0.01 ? "<0.01" : (guards.positionSizePct * 100).toFixed(2)}% size, ${guards.stopLossPct}% stop, ${guards.takeProfitPct}% target.`
     );
   }
   parts.push(
-    `Last price ${snapshot.lastPrice} (${snapshot.priceChangePct24h >= 0 ? "+" : ""}${snapshot.priceChangePct24h.toFixed(2)}% 24h), spread ${snapshot.spreadBps.toFixed(1)}bps. Every input above is reproducible from public DeepBook data.`
+    `Last price ${snapshot.lastPrice} (${snapshot.priceChangePct24h >= 0 ? "+" : ""}${snapshot.priceChangePct24h.toFixed(2)}% 24h), spread ${snapshot.spreadBps} bps. Every input above is reproducible from public DeepBook data.`
   );
   return parts.join(" ");
 }

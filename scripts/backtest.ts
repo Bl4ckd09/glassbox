@@ -1,14 +1,16 @@
 // Replays the live strategy on past prices. This is NOT the public record in ledger/.
 //   npm run backtest             recompute from the saved prices
 //   npm run backtest -- --fetch  download fresh prices first
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { replay, summarise, type Spreads } from "../src/lib/backtest";
 import { getCandles, getSnapshot, type Candle } from "../src/lib/deepbook";
+import { ENGINE_VERSION } from "../src/lib/strategy";
 import { HOUR, POOLS, type CandlesByPool } from "../src/lib/ledger";
 
 const DAY = 24 * HOUR;
 const PRICES = "backtest/prices.json.gz";
+const FRESH_PRICES = `backtest/prices-${ENGINE_VERSION}.json.gz`;
 const FIRST_PRICE = Date.parse("2025-03-27"); // WAL, the newest of the three pairs, starts here
 // The last period was looked at first. The earlier ones were used to check what it suggested.
 const PERIODS = [
@@ -42,15 +44,15 @@ async function download(): Promise<Saved> {
 
 async function main() {
   mkdirSync("backtest", { recursive: true });
-  if (process.argv.includes("--fetch") || !existsSync(PRICES)) {
-    writeFileSync(PRICES, gzipSync(JSON.stringify(await download())));
-  }
-  const { fetchedAt, spreads, candles } = JSON.parse(gunzipSync(readFileSync(PRICES)).toString()) as Saved;
+  const refresh = process.argv.includes("--fetch");
+  const input = refresh ? FRESH_PRICES : PRICES;
+  if (refresh) writeFileSync(input, gzipSync(JSON.stringify(await download())));
+  const { fetchedAt, spreads, candles } = JSON.parse(gunzipSync(readFileSync(input)).toString()) as Saved;
   const lastDay = PERIODS[PERIODS.length - 1][1];
   const trades = replay(candles, spreads, Date.parse(PERIODS[0][0]), fetchedAt).filter((t) => t.date <= lastDay);
   const periods = [...PERIODS, [PERIODS[0][0], lastDay]].map(([from, to]) =>
     summarise(trades.filter((t) => t.date >= from && t.date <= to)));
-  writeFileSync("backtest/results.json", `${JSON.stringify({ kind: "backtest", fetchedAt, spreads, periods }, null, 2)}\n`);
+  writeFileSync(`backtest/results-${ENGINE_VERSION}.json`, `${JSON.stringify({ kind: "backtest", engineVersion: ENGINE_VERSION, input, fetchedAt, spreads, periods }, null, 2)}\n`);
   for (const p of periods) {
     console.log(`\n${p.firstDate} to ${p.lastDate}, ${p.days} days`);
     for (const key of ["glassbox", "alwaysBuy", "coinFlip", "strongSignalsOnly", "sevenDayTrend"] as const) {

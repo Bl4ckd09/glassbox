@@ -77,3 +77,21 @@ test("renders published calls, missed dates and the 300 trade threshold", async 
   assert.doesNotMatch(ready, /Too early to judge/);
   assert.match(ready, /<td>300<\/td>/);
 });
+
+test("a new engine starts a separate scoreboard and retains prior calls", async (t) => {
+  const old = { ...day, engineVersion: "glassbox-quant-1.0.0" };
+  const current = { ...day, engineVersion: "glassbox-quant-1.1.0", date: "2025-01-04",
+    createdAt: day.createdAt + 86400000, calls: [{ ...day.calls[0], side: "HOLD" as const }] };
+  const before = buildSummary([old], new Map());
+  assert.equal("byEngine" in before, false);
+  const mixed = buildSummary([old, current], new Map());
+  assert.deepEqual(mixed.byEngine?.[1].strategies, before.strategies);
+  assert.equal(mixed.byEngine?.[0].strategies.glassbox.holds, 1);
+  assert.equal(mixed.byEngine?.[0].strategies.glassbox.calls, 1);
+  assert.equal(mixed.strategies.glassbox.calls, 2);
+  t.mock.method(globalThis, "fetch", async () => Response.json(mixed));
+  const html = renderToStaticMarkup(await Home());
+  assert.match(html, /Scoreboard for glassbox-quant-1\.0\.0/);
+  assert.match(html, /Scoreboard for glassbox-quant-1\.1\.0/);
+  assert.equal(html.match(/<table/g)?.length, 2);
+});

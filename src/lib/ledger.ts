@@ -168,17 +168,9 @@ function counters() {
   return { calls: 0, holds: 0, wins: 0, losses: 0, noData: 0, openCalls: 0, meanNetPct: null as number | null, sumNetPct: 0 };
 }
 
-export function buildSummary(days: CallsDay[], results: ReadonlyMap<string, ResultsDay>) {
-  const firstDate = days[0]?.date ?? null;
-  const latestCalls = days[days.length - 1] ?? null;
-  const lastDate = latestCalls?.date ?? null;
-  const missedDays: string[] = [];
+function score(days: CallsDay[], results: ReadonlyMap<string, ResultsDay>) {
   const strategies = { glassbox: counters(), "always-long": counters(), "coin-flip": counters() };
-  let previous = firstDate ? Date.parse(firstDate) : 0;
   for (const day of days) {
-    const current = Date.parse(day.date);
-    for (let ms = previous + DAY; ms < current; ms += DAY) missedDays.push(utcDate(ms));
-    previous = current;
     const settled = results.get(day.date);
     day.calls.forEach((call, index) => {
       const stats = strategies[call.strategy];
@@ -198,5 +190,31 @@ export function buildSummary(days: CallsDay[], results: ReadonlyMap<string, Resu
     const trades = stats.wins + stats.losses;
     if (trades) stats.meanNetPct = stats.sumNetPct / trades;
   }
-  return { firstDate, lastDate, days: days.length, missedDays, strategies, latestCalls };
+  return strategies;
+}
+
+export function buildSummary(days: CallsDay[], results: ReadonlyMap<string, ResultsDay>) {
+  const firstDate = days[0]?.date ?? null;
+  const latestCalls = days[days.length - 1] ?? null;
+  const lastDate = latestCalls?.date ?? null;
+  const missedDays: string[] = [];
+  const byVersion = new Map<string, CallsDay[]>();
+  let previous = firstDate ? Date.parse(firstDate) : 0;
+  for (const day of days) {
+    const current = Date.parse(day.date);
+    for (let ms = previous + DAY; ms < current; ms += DAY) missedDays.push(utcDate(ms));
+    previous = current;
+    const group = byVersion.get(day.engineVersion);
+    if (group) group.push(day);
+    else byVersion.set(day.engineVersion, [day]);
+  }
+  // Keep the all-time totals for existing clients and the original single-version JSON.
+  const strategies = score(days, results);
+  const byEngine = Array.from(byVersion, ([engineVersion, group]) => ({
+    engineVersion, strategies: score(group, results),
+  })).reverse();
+  return {
+    firstDate, lastDate, days: days.length, missedDays, strategies, latestCalls,
+    ...(byEngine.length > 1 ? { byEngine } : {}),
+  };
 }

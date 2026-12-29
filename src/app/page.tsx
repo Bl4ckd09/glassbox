@@ -12,18 +12,19 @@ const strategyNames = {
 const callNames = { BUY: "Buy", SELL: "Sell", HOLD: "No trade" };
 const heading = "text-2xl font-semibold tracking-tight";
 
-function Scoreboard({ strategies }: { strategies: LedgerSummary["strategies"] }) {
+function Scoreboard({ engineVersion, strategies }: { engineVersion: string; strategies: LedgerSummary["strategies"] }) {
+  const headingId = `scoreboard-${engineVersion}`;
   const finished = strategies.glassbox.wins + strategies.glassbox.losses;
 
   return (
-    <section aria-labelledby="scoreboard">
-      <h2 id="scoreboard" className={heading}>Scoreboard</h2>
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className={heading}>Scoreboard for {engineVersion}</h2>
       {finished < 300 && (
         <p className="mt-2 font-medium">Too early to judge: {finished} of 300 trades finished.</p>
       )}
       <div
         role="region"
-        aria-labelledby="scoreboard"
+        aria-labelledby={headingId}
         tabIndex={0}
         className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white"
       >
@@ -124,7 +125,9 @@ export default async function Home() {
       )}
       {summary?.latestCalls ? (
         <>
-          <Scoreboard strategies={summary.strategies} />
+          {(summary.byEngine ?? [{
+            engineVersion: summary.latestCalls.engineVersion, strategies: summary.strategies,
+          }]).map((group) => <Scoreboard key={group.engineVersion} {...group} />)}
           <section className="grid grid-cols-2 gap-4 border-y border-stone-200 py-5" aria-label="Ledger coverage">
             <div>
               <h2 className="font-semibold">Days recorded</h2>

@@ -34,10 +34,14 @@ export async function getSnapshot(pool: string): Promise<MarketSnapshot> {
   const row = summary.find((r) => r.trading_pairs === pool);
   if (!row) throw new Error(`pool ${pool} not found in DeepBook summary`);
 
-  const bid = orderbook.bids?.[0] ? Number(orderbook.bids[0][0]) : row.highest_bid;
-  const ask = orderbook.asks?.[0] ? Number(orderbook.asks[0][0]) : row.lowest_ask;
-  const mid = bid && ask ? (bid + ask) / 2 : row.last_price;
-  const spreadBps = bid && ask && mid ? ((ask - bid) / mid) * 10000 : 0;
+  // Use a single source for both sides. A missing quote is not a free fill.
+  const book = orderbook.bids?.[0] && orderbook.asks?.[0];
+  const bid = Number(book ? orderbook.bids[0][0] : row.highest_bid);
+  const ask = Number(book ? orderbook.asks[0][0] : row.lowest_ask);
+  if (!Number.isFinite(bid) || !Number.isFinite(ask) || bid <= 0 || ask < bid) {
+    throw new Error(`DeepBook ${pool}: invalid bid or ask`);
+  }
+  const spreadBps = ((ask - bid) / ((ask + bid) / 2)) * 10000;
 
   return {
     pool,
@@ -51,7 +55,7 @@ export async function getSnapshot(pool: string): Promise<MarketSnapshot> {
     low24h: row.lowest_price_24h,
     baseVolume24h: row.base_volume,
     quoteVolume24h: row.quote_volume,
-    spreadBps: Number(spreadBps.toFixed(2)),
+    spreadBps,
     takenAt: Date.now(),
     source: "deepbook-indexer.mainnet",
   };
