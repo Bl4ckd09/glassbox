@@ -1,48 +1,48 @@
 {
   "firstDate": "2026-12-22",
-  "lastDate": "2026-12-28",
-  "days": 7,
+  "lastDate": "2026-12-29",
+  "days": 8,
   "missedDays": [],
   "strategies": {
     "glassbox": {
-      "calls": 21,
-      "holds": 3,
+      "calls": 24,
+      "holds": 4,
       "wins": 3,
       "losses": 12,
       "noData": 0,
-      "openCalls": 3,
+      "openCalls": 6,
       "meanNetPct": -0.8916387148594376,
       "sumNetPct": -13.374580722891563
     },
     "always-long": {
-      "calls": 21,
+      "calls": 24,
       "holds": 0,
       "wins": 7,
       "losses": 11,
       "noData": 0,
-      "openCalls": 3,
+      "openCalls": 6,
       "meanNetPct": -0.2134236307659785,
       "sumNetPct": -3.841625353787613
     },
     "coin-flip": {
-      "calls": 21,
+      "calls": 24,
       "holds": 0,
       "wins": 7,
       "losses": 11,
       "noData": 0,
-      "openCalls": 3,
+      "openCalls": 6,
       "meanNetPct": -0.30249500500734183,
       "sumNetPct": -5.4449100901321525
     }
   },
   "latestCalls": {
     "version": 1,
-    "date": "2026-12-28",
-    "createdAt": 1798475713832,
-    "engineVersion": "glassbox-quant-1.0.0",
+    "date": "2026-12-29",
+    "createdAt": 1798556350865,
+    "engineVersion": "glassbox-quant-1.1.0",
     "previous": {
-      "file": "2026-12-27.json",
-      "sha256": "1db71b2915a238273e50794c11b73711adc1f4a812645ce38775628eadd8b7bf"
+      "file": "2026-12-28.json",
+      "sha256": "c2fa690e86e89a30042222d319500618ca9382003697de5a87b2b24edb4caf10"
     },
     "horizonHours": 24,
     "calls": [
@@ -50,49 +50,49 @@
         "pool": "SUI_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 8.62,
-        "lastPrice": 0.545,
+        "spreadBps": 8.514107150943715,
+        "lastPrice": 0.55226,
         "strategy": "glassbox",
-        "side": "SELL",
-        "confidence": 0.3911568802108965,
+        "side": "HOLD",
+        "confidence": 0.0619461432517697,
         "indicators": [
           {
             "key": "sma_cross",
             "label": "SMA 7 vs 21 (trend)",
-            "value": -1.59,
-            "interpretation": "fast below slow — downtrend",
-            "vote": -0.7937520278258346
+            "value": 0.2,
+            "interpretation": "flat / no clear trend",
+            "vote": 0.09837659265121955
           },
           {
             "key": "rsi14",
             "label": "RSI (14)",
-            "value": 25,
-            "interpretation": "oversold (<30) — bullish",
-            "vote": 0.8330766861718577
+            "value": 43.1,
+            "interpretation": "neutral",
+            "vote": 0.22949363340242832
           },
           {
             "key": "momentum10",
             "label": "Momentum (10)",
-            "value": -2.15,
+            "value": -2.09,
             "interpretation": "negative momentum",
-            "vote": -0.5363206784411692
+            "vote": -0.5234438875262172
           },
           {
             "key": "vol20",
             "label": "Realised vol (20)",
-            "value": 0.46,
+            "value": 0.61,
             "interpretation": "calm",
             "vote": 0
           }
         ],
-        "rationale": "On SUI_USDC, the disclosed weighted-vote model produced a conviction score of -0.39 (range −1 to +1), which maps to a short (SELL). Bullish factors: RSI (14). Bearish factors: SMA 7 vs 21 (trend), Momentum (10). Risk is bounded before entry: 3.91% size, 1.5% stop, 2.7% target. Last price 0.545 (-4.78% 24h), spread 8.6bps. Every input above is reproducible from public DeepBook data."
+        "rationale": "On SUI_USDC, the disclosed weighted-vote model produced a conviction score of -0.06 (range −1 to +1), which maps to no position (HOLD). Bullish factors: SMA 7 vs 21 (trend), RSI (14). Bearish factors: Momentum (10). The score did not cross either action threshold. Last price 0.55226 (+0.76% 24h), spread 8.514107150943715 bps. Every input above is reproducible from public DeepBook data."
       },
       {
         "pool": "SUI_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 8.62,
-        "lastPrice": 0.545,
+        "spreadBps": 8.514107150943715,
+        "lastPrice": 0.55226,
         "strategy": "always-long",
         "side": "BUY",
         "confidence": 1,
@@ -103,8 +103,8 @@
         "pool": "SUI_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 8.62,
-        "lastPrice": 0.545,
+        "spreadBps": 8.514107150943715,
+        "lastPrice": 0.55226,
         "strategy": "coin-flip",
         "side": "SELL",
         "confidence": 0.5,
@@ -115,49 +115,49 @@
         "pool": "DEEP_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 21.32,
-        "lastPrice": 0.00939,
+        "spreadBps": 20.491803278687687,
+        "lastPrice": 0.00977,
         "strategy": "glassbox",
-        "side": "SELL",
-        "confidence": 0.47894190871369235,
+        "side": "BUY",
+        "confidence": 0.26203729611532983,
         "indicators": [
           {
             "key": "sma_cross",
             "label": "SMA 7 vs 21 (trend)",
-            "value": -2.51,
-            "interpretation": "fast below slow — downtrend",
-            "vote": -1
+            "value": 1.46,
+            "interpretation": "fast above slow — uptrend",
+            "vote": 0.7279750408557394
           },
           {
             "key": "rsi14",
             "label": "RSI (14)",
-            "value": 18.2,
-            "interpretation": "oversold (<30) — bullish",
-            "vote": 1
+            "value": 61.9,
+            "interpretation": "neutral",
+            "vote": -0.3951890034364245
           },
           {
             "key": "momentum10",
             "label": "Momentum (10)",
-            "value": -2.39,
-            "interpretation": "negative momentum",
-            "vote": -0.5964730290456414
+            "value": -0.31,
+            "interpretation": "flat",
+            "vote": -0.07637474541751657
           },
           {
             "key": "vol20",
             "label": "Realised vol (20)",
-            "value": 0.56,
+            "value": 0.93,
             "interpretation": "calm",
             "vote": 0
           }
         ],
-        "rationale": "On DEEP_USDC, the disclosed weighted-vote model produced a conviction score of -0.48 (range −1 to +1), which maps to a short (SELL). Bullish factors: RSI (14). Bearish factors: SMA 7 vs 21 (trend), Momentum (10). Risk is bounded before entry: 4.79% size, 1.5% stop, 2.7% target. Last price 0.00939 (-7.76% 24h), spread 21.3bps. Every input above is reproducible from public DeepBook data."
+        "rationale": "On DEEP_USDC, the disclosed weighted-vote model produced a conviction score of 0.26 (range −1 to +1), which maps to a long (BUY). Bullish factors: SMA 7 vs 21 (trend). Bearish factors: RSI (14), Momentum (10). Risk is bounded before entry: 2.62% size, 1.5% stop, 2.7% target. Last price 0.00977 (+3.50% 24h), spread 20.491803278687687 bps. Every input above is reproducible from public DeepBook data."
       },
       {
         "pool": "DEEP_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 21.32,
-        "lastPrice": 0.00939,
+        "spreadBps": 20.491803278687687,
+        "lastPrice": 0.00977,
         "strategy": "always-long",
         "side": "BUY",
         "confidence": 1,
@@ -168,10 +168,10 @@
         "pool": "DEEP_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 21.32,
-        "lastPrice": 0.00939,
+        "spreadBps": 20.491803278687687,
+        "lastPrice": 0.00977,
         "strategy": "coin-flip",
-        "side": "BUY",
+        "side": "SELL",
         "confidence": 0.5,
         "indicators": [],
         "rationale": "Buy on even hash byte parity. Sell on odd parity."
@@ -180,49 +180,49 @@
         "pool": "WAL_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 18.15,
-        "lastPrice": 0.018189,
+        "spreadBps": 12.742029306668616,
+        "lastPrice": 0.018043,
         "strategy": "glassbox",
         "side": "SELL",
-        "confidence": 0.3395306886800674,
+        "confidence": 0.2959235795236523,
         "indicators": [
           {
             "key": "sma_cross",
             "label": "SMA 7 vs 21 (trend)",
-            "value": -1.5,
-            "interpretation": "fast below slow — downtrend",
-            "vote": -0.7476733644404963
+            "value": -0.23,
+            "interpretation": "flat / no clear trend",
+            "vote": -0.11680385035549533
           },
           {
             "key": "rsi14",
             "label": "RSI (14)",
-            "value": 27.2,
-            "interpretation": "oversold (<30) — bullish",
-            "vote": 0.7594562647754136
+            "value": 55.2,
+            "interpretation": "neutral",
+            "vote": -0.17241379310344745
           },
           {
             "key": "momentum10",
             "label": "Momentum (10)",
-            "value": -1.57,
+            "value": -2.71,
             "interpretation": "negative momentum",
-            "vote": -0.3919508647163401
+            "vote": -0.6767963190840505
           },
           {
             "key": "vol20",
             "label": "Realised vol (20)",
-            "value": 0.46,
+            "value": 0.74,
             "interpretation": "calm",
             "vote": 0
           }
         ],
-        "rationale": "On WAL_USDC, the disclosed weighted-vote model produced a conviction score of -0.34 (range −1 to +1), which maps to a short (SELL). Bullish factors: RSI (14). Bearish factors: SMA 7 vs 21 (trend), Momentum (10). Risk is bounded before entry: 3.40% size, 1.5% stop, 2.7% target. Last price 0.018189 (-6.15% 24h), spread 18.1bps. Every input above is reproducible from public DeepBook data."
+        "rationale": "On WAL_USDC, the disclosed weighted-vote model produced a conviction score of -0.30 (range −1 to +1), which maps to a short (SELL). Bearish factors: SMA 7 vs 21 (trend), RSI (14), Momentum (10). Risk is bounded before entry: 2.96% size, 1.5% stop, 2.7% target. Last price 0.018043 (-1.51% 24h), spread 12.742029306668616 bps. Every input above is reproducible from public DeepBook data."
       },
       {
         "pool": "WAL_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 18.15,
-        "lastPrice": 0.018189,
+        "spreadBps": 12.742029306668616,
+        "lastPrice": 0.018043,
         "strategy": "always-long",
         "side": "BUY",
         "confidence": 1,
@@ -233,14 +233,86 @@
         "pool": "WAL_USDC",
         "stopLossPct": 1.5,
         "takeProfitPct": 2.7,
-        "spreadBps": 18.15,
-        "lastPrice": 0.018189,
+        "spreadBps": 12.742029306668616,
+        "lastPrice": 0.018043,
         "strategy": "coin-flip",
-        "side": "SELL",
+        "side": "BUY",
         "confidence": 0.5,
         "indicators": [],
         "rationale": "Buy on even hash byte parity. Sell on odd parity."
       }
     ]
-  }
+  },
+  "byEngine": [
+    {
+      "engineVersion": "glassbox-quant-1.1.0",
+      "strategies": {
+        "glassbox": {
+          "calls": 3,
+          "holds": 1,
+          "wins": 0,
+          "losses": 0,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": null,
+          "sumNetPct": 0
+        },
+        "always-long": {
+          "calls": 3,
+          "holds": 0,
+          "wins": 0,
+          "losses": 0,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": null,
+          "sumNetPct": 0
+        },
+        "coin-flip": {
+          "calls": 3,
+          "holds": 0,
+          "wins": 0,
+          "losses": 0,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": null,
+          "sumNetPct": 0
+        }
+      }
+    },
+    {
+      "engineVersion": "glassbox-quant-1.0.0",
+      "strategies": {
+        "glassbox": {
+          "calls": 21,
+          "holds": 3,
+          "wins": 3,
+          "losses": 12,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": -0.8916387148594376,
+          "sumNetPct": -13.374580722891563
+        },
+        "always-long": {
+          "calls": 21,
+          "holds": 0,
+          "wins": 7,
+          "losses": 11,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": -0.2134236307659785,
+          "sumNetPct": -3.841625353787613
+        },
+        "coin-flip": {
+          "calls": 21,
+          "holds": 0,
+          "wins": 7,
+          "losses": 11,
+          "noData": 0,
+          "openCalls": 3,
+          "meanNetPct": -0.30249500500734183,
+          "sumNetPct": -5.4449100901321525
+        }
+      }
+    }
+  ]
 }
